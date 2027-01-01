@@ -1,7 +1,9 @@
+
+100%
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spectrum World Rediscover Yourself</title>
-<meta name="claude:search" content="A Republic Day offer from Spectrum World. Enter a coupon, scratch a course coin, unfurl a tricolour banner for a free trial, then fill in a Google Form with details and a review.">
+<meta name="claude:search" content="A Republic Day offer from Spectrum World. Enter a coupon, pick courses, scratch a voucher, unfurl a tricolour banner for a free trial, then fill in a Google Form with details and a review.">
 <style>
 :root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 body{margin:0;background:linear-gradient(#ffe0bd,#fff 45%,#d4f0d0);min-height:100vh;color:#10204a;font-family:-apple-system,sans-serif;text-align:center}
@@ -32,20 +34,29 @@ i{position:fixed;top:-30px;font-style:normal;font-size:24px;animation:fall 3s fo
 <div style="background:#138808;color:#fff">Valid till 26 January 2027</div></div>
 <section id="s1"><p>Got your ticket? Enter the coupon code.</p>
 <input type="text" id="code" inputmode="numeric" placeholder="Coupon code" aria-label="Coupon code"><button id="apply">Apply code</button><p id="e1"></p></section>
-<section id="s2" hidden><p>Press one coin to scratch it.</p><div id="coins"></div></section>
-<section id="s3" hidden><h3>Claim your free trial</h3>
-<p>Take a screenshot of your reward, then fill in our form.</p>
-<a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSdUI04FMQbmwLQ7djqtniCjrT9cgaFf-TY7VCK8zaqWZcxSlw/viewform">Fill the form and share your review</a></section>
-<small>One free trial per person. Terms apply.</small>
+<section id="s2" hidden><p>Pick one or more courses.</p><div id="list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left"></div><button id="next">Get my voucher</button><p id="e2"></p></section>
+<section id="s3" hidden><p id="hint">Scratch your voucher with your finger. One chance only!</p>
+<div style="position:relative;border:3px dashed #0b2a6f;border-radius:18px;background:#fff;overflow:hidden;min-height:200px">
+<div style="padding:16px"><b>🎟️ DISCOUNT VOUCHER</b><p style="font-size:2rem;margin:8px"><s>₹500</s> <b style="color:#138808">FREE</b></p><b>Trial class</b><div id="pass" style="color:#c2410c;font-weight:800;margin:6px 0"></div><small>Valid till 26 January 2027</small></div>
+<canvas id="sc" width="320" height="200" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>
+<div id="after" hidden><p>Take a screenshot, then fill in our form.</p><a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSdUI04FMQbmwLQ7djqtniCjrT9cgaFf-TY7VCK8zaqWZcxSlw/viewform">Fill the form and share your review</a></div></section>
+<small>One scratch per person. Terms apply.</small>
 </main><script>
-var $=function(i){return document.getElementById(i)};
-var C=[["🎻","Violin"],["🎸","Guitar"],["🥁","Drums"],["🪕","Ukulele"],["📦","Cajon"],["🪘","Djembe"],["💃","Dance"],["🪈","Flute"],["🎷","Jazz"],["🎹","Keyboard"]];
-var won="";
-function win(n,save){won=n;$("course").textContent=n;launch();$("s1").hidden=$("s2").hidden=true;$("s3").hidden=false;if(save)try{localStorage.setItem("fish1",n)}catch(e){}}
-C.forEach(function(c){var b=document.createElement("button");b.className="coin";b.innerHTML="<span>"+c[0]+"</span>"+c[1];b.onclick=function(){win(c[1],true);scrollTo(0,0)};$("coins").appendChild(b)});
-function launch(){$("flag").classList.add("show");for(var j=0;j<40;j++){var e=document.createElement("i");e.textContent=["🎉","🎈","✨","🪁"][j%4];e.style.left=Math.random()*92+"%";e.style.animationDelay=Math.random()+"s";document.body.appendChild(e)}}
-function unlock(){$("code").blur();$("s1").hidden=true;$("s2").hidden=false;scrollTo(0,0)}
+var $=function(i){return document.getElementById(i)},picked="";
+["Violin","Guitar","Drums","Ukulele","Cajon","Djembe","Dance","Kathak","Flute","Jazz","Keyboard","Piano","Vocal","Tabla","Harmonium","Art","Martial Arts"].forEach(function(c){var l=document.createElement("label");l.style.cssText="background:#fff;border:2px solid #0b2a6f;border-radius:12px;padding:10px";l.innerHTML='<input type="checkbox" value="'+c+'"> '+c;$("list").appendChild(l)});
+function save(done){try{localStorage.setItem("rd2",JSON.stringify({c:picked,d:done}))}catch(e){}}
+function voucher(){$("s1").hidden=$("s2").hidden=true;$("s3").hidden=false;$("pass").textContent=picked;scrollTo(0,0)}
+var cv=$("sc"),x=cv.getContext("2d"),down=false,done=false;
+x.fillStyle="#c9a227";x.fillRect(0,0,320,200);x.fillStyle="#10204a";x.font="bold 24px sans-serif";x.textAlign="center";x.fillText("🪙 SCRATCH HERE",160,108);
+x.globalCompositeOperation="destination-out";
+function finish(party){done=true;cv.style.display="none";$("hint").textContent="Yayy! Your voucher is unlocked.";$("course").textContent=picked;$("flag").classList.add("show");$("after").hidden=false;save(true);
+if(party)for(var j=0;j<40;j++){var e=document.createElement("i");e.textContent=["🎉","🎈","✨","🪁"][j%4];e.style.left=Math.random()*92+"%";e.style.animationDelay=Math.random()+"s";document.body.appendChild(e)}}
+function rub(ev){if(!down||done)return;var r=cv.getBoundingClientRect();x.beginPath();x.arc((ev.clientX-r.left)*320/r.width,(ev.clientY-r.top)*200/r.height,22,0,7);x.fill()}
+function lift(){if(!down||done)return;down=false;var d=x.getImageData(0,0,320,200).data,n=0;for(var i=3;i<d.length;i+=64)if(!d[i])n++;if(n>d.length/64*.4)finish(true)}
+cv.onpointerdown=function(e){down=true;if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);rub(e)};cv.onpointermove=rub;cv.onpointerup=cv.onpointercancel=lift;
+function unlock(){$("code").blur();$("s1").hidden=true;$("s2").hidden=false}
 $("code").oninput=function(){if(this.value.trim()==="123")unlock()};
-$("apply").onclick=function(){if($("code").value.trim()!=="123"){$("e1").textContent="That code didn’t match. Check your ticket.";return}unlock()};
-try{var o=localStorage.getItem("fish1");if(o)win(o)}catch(e){}
+$("apply").onclick=function(){if($("code").value.trim()==="123")unlock();else $("e1").textContent="That code didn’t match. Check your ticket."};
+$("next").onclick=function(){picked=[].slice.call($("list").querySelectorAll(":checked")).map(function(b){return b.value}).join(", ");if(!picked){$("e2").textContent="Pick at least one course.";return}save(false);voucher()};
+try{var o=JSON.parse(localStorage.getItem("rd2"));if(o){picked=o.c;voucher();if(o.d)finish(false)}}catch(e){}
 </script></body></html>
